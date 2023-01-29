@@ -8,6 +8,21 @@ public class Product {
     private int stockQty;
 
     public Product(String sku, String name, String category, long unitPriceCents, int stockQty) {
+        if (sku == null || sku.trim().isEmpty()) {
+            throw new IllegalArgumentException("SKU must not be blank");
+        }
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Product name must not be blank");
+        }
+        if (unitPriceCents <= 0) {
+            throw new IllegalArgumentException("Unit price must be positive");
+        }
+        if (category == null || category.trim().isEmpty()) {
+            throw new IllegalArgumentException("Category must not be blank");
+        }
+        if (stockQty < 0) {
+            throw new IllegalArgumentException("Stock quantity cannot be negative");
+        }
         this.sku = sku.trim().toUpperCase();
         this.name = name.trim();
         this.category = category.trim();
