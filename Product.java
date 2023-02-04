@@ -50,6 +50,18 @@ public class Product {
         return stockQty;
     }
 
+    public boolean hasStock(int qty) {
+        return qty > 0 && stockQty >= qty;
+    }
+
+    public void deductStock(int qty) {
+        stockQty -= qty;
+    }
+
+    public void restock(int qty) {
+        stockQty += qty;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(sku);
