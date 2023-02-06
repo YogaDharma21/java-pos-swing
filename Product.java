@@ -55,10 +55,19 @@ public class Product {
     }
 
     public void deductStock(int qty) {
+        if (qty <= 0) {
+            throw new IllegalArgumentException("Deduct quantity must be positive");
+        }
+        if (qty > stockQty) {
+            throw new IllegalStateException("Insufficient stock for " + sku);
+        }
         stockQty -= qty;
     }
 
     public void restock(int qty) {
+        if (qty <= 0) {
+            throw new IllegalArgumentException("Restock quantity must be positive");
+        }
         stockQty += qty;
     }
 
