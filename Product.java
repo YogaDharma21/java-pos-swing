@@ -71,6 +71,25 @@ public class Product {
         stockQty += qty;
     }
 
+    public String toCatalogLine() {
+        return String.join("|",
+                sku,
+                name,
+                category,
+                Long.toString(unitPriceCents),
+                Integer.toString(stockQty));
+    }
+
+    public static Product fromCatalogLine(String line) {
+        if (line == null || line.trim().isEmpty()) {
+            throw new IllegalArgumentException("Catalog line must not be blank");
+        }
+        String[] parts = line.split("\\|", -1);
+        long priceCents = Long.parseLong(parts[3].trim());
+        int stock = Integer.parseInt(parts[4].trim());
+        return new Product(parts[0], parts[1], parts[2], priceCents, stock);
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(sku);
