@@ -103,6 +103,27 @@ public class Product {
         return new Product(normalizeSku(parts[0]), parts[1], parts[2], priceCents, stock);
     }
 
+    public String formatPrice() {
+        return "$" + (unitPriceCents / 100L) + "." + ((unitPriceCents % 100L) < 10 ? "0" : "") + (unitPriceCents % 100L);
+    }
+
+    @Override
+    public String toString() {
+        return sku + " - " + name + " (" + formatPrice() + ") [" + stockQty + "]";
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Product)) {
+            return false;
+        }
+        Product other = (Product) obj;
+        return Objects.equals(sku, other.sku);
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(sku);
