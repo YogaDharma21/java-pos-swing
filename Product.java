@@ -23,11 +23,15 @@ public class Product {
         if (stockQty < 0) {
             throw new IllegalArgumentException("Stock quantity cannot be negative");
         }
-        this.sku = sku.trim().toUpperCase();
+        this.sku = normalizeSku(sku);
         this.name = name.trim();
         this.category = category.trim();
         this.unitPriceCents = unitPriceCents;
         this.stockQty = stockQty;
+    }
+
+    public static String normalizeSku(String rawSku) {
+        return rawSku == null ? "" : rawSku.trim().toUpperCase();
     }
 
     public String getSku() {
@@ -85,9 +89,18 @@ public class Product {
             throw new IllegalArgumentException("Catalog line must not be blank");
         }
         String[] parts = line.split("\\|", -1);
-        long priceCents = Long.parseLong(parts[3].trim());
-        int stock = Integer.parseInt(parts[4].trim());
-        return new Product(parts[0], parts[1], parts[2], priceCents, stock);
+        if (parts.length != 5) {
+            throw new IllegalArgumentException("Expected 5 pipe fields in catalog line: " + line);
+        }
+        long priceCents;
+        int stock;
+        try {
+            priceCents = Long.parseLong(parts[3].trim());
+            stock = Integer.parseInt(parts[4].trim());
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Invalid numeric field in catalog line: " + line, ex);
+        }
+        return new Product(normalizeSku(parts[0]), parts[1], parts[2], priceCents, stock);
     }
 
     @Override
