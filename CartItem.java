@@ -20,4 +20,18 @@ public class CartItem {
     public int getQuantity() {
         return quantity;
     }
+
+    public void setQuantity(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+        this.quantity = quantity;
+    }
+
+    public void addQuantity(int delta) {
+        if (delta <= 0) {
+            throw new IllegalArgumentException("Quantity increment must be positive");
+        }
+        this.quantity += delta;
+    }
 }
