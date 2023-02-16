@@ -34,4 +34,12 @@ public class CartItem {
         }
         this.quantity += delta;
     }
+
+    public long lineSubtotalCents() {
+        return product.getUnitPriceCents() * quantity;
+    }
+
+    public String formatLineTotal() {
+        return Product.formatCents(lineSubtotalCents());
+    }
 }
