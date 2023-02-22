@@ -1,6 +1,11 @@
 import java.util.List;
 
 public class DiscountRule {
+    public static final DiscountRule NONE = new DiscountRule("NONE", 0, 0L);
+    public static final DiscountRule MEMBER_5 = new DiscountRule("MEMBER5", 5, 0L);
+    public static final DiscountRule BULK_10 = new DiscountRule("BULK10", 10, 2000L);
+    public static final DiscountRule WELCOME_500 = new DiscountRule("WELCOME5", 15, 2500L);
+
     private final String code;
     private final int percentOff;
     private final long minSubtotalCents;
