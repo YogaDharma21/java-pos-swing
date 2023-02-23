@@ -33,6 +33,10 @@ public class DiscountRule {
     }
 
     public long calculateDiscountCents(long subtotalCents) {
-        return (subtotalCents * percentOff) / 100L;
+        if (!isApplicable(subtotalCents)) {
+            return 0L;
+        }
+        long raw = (subtotalCents * percentOff + 50L) / 100L;
+        return Math.min(subtotalCents, Math.max(0L, raw));
     }
 }
