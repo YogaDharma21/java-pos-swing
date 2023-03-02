@@ -39,4 +39,21 @@ public class DiscountRule {
         long raw = (subtotalCents * percentOff + 50L) / 100L;
         return Math.min(subtotalCents, Math.max(0L, raw));
     }
+
+    public static DiscountRule fromCode(String code) {
+        if (code == null || code.trim().isEmpty()) {
+            return NONE;
+        }
+        String norm = code.trim().toUpperCase();
+        for (DiscountRule rule : List.of(NONE, MEMBER_5, BULK_10, WELCOME_500)) {
+            if (rule.getCode().equals(norm)) {
+                return rule;
+            }
+        }
+        return NONE;
+    }
+
+    public String describe() {
+        return code + " (" + percentOff + "% off)";
+    }
 }
