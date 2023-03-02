@@ -11,6 +11,15 @@ public class DiscountRule {
     private final long minSubtotalCents;
 
     public DiscountRule(String code, int percentOff, long minSubtotalCents) {
+        if (code == null || code.trim().isEmpty()) {
+            throw new IllegalArgumentException("Discount code must not be blank");
+        }
+        if (percentOff < 0 || percentOff > 50) {
+            throw new IllegalArgumentException("Percent discount must be between 0 and 50");
+        }
+        if (minSubtotalCents < 0) {
+            throw new IllegalArgumentException("Minimum subtotal cannot be negative");
+        }
         this.code = code.trim().toUpperCase();
         this.percentOff = percentOff;
         this.minSubtotalCents = minSubtotalCents;
