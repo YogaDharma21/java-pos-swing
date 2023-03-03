@@ -49,6 +49,10 @@ public class DiscountRule {
         return Math.min(subtotalCents, Math.max(0L, raw));
     }
 
+    public static List<DiscountRule> availableRules() {
+        return List.of(NONE, MEMBER_5, BULK_10, WELCOME_500);
+    }
+
     public static DiscountRule fromCode(String code) {
         if (code == null || code.trim().isEmpty()) {
             return NONE;
