@@ -9,3 +9,7 @@ SKU-107|Sparkling Mineral Water|Beverage|220|40
 SKU-108|Honey Oat Granola|Pantry|890|12
 SKU-109|Green Tea Box|Pantry|560|14
 SKU-110|Spiral Grid Notebook|Stationery|640|22
+SKU-111|Gel Ink Pen Pack|Stationery|495|25
+SKU-112|Canvas Tote Bag|Merchandise|1450|10
+SKU-113|Ceramic Pour Over Mug|Merchandise|1800|8
+SKU-114|Organic Apple Juice|Beverage|390|20
