@@ -3,3 +3,9 @@ SKU-101|Arabica Cold Brew|Beverage|450|24
 SKU-102|Matcha Latte Bottle|Beverage|525|18
 SKU-103|Sourdough Loaf|Bakery|600|15
 SKU-104|Sea Salt Croissant|Bakery|375|20
+SKU-105|Roasted Almonds 200g|Snacks|750|16
+SKU-106|Dark Chocolate Bar|Snacks|425|30
+SKU-107|Sparkling Mineral Water|Beverage|220|40
+SKU-108|Honey Oat Granola|Pantry|890|12
+SKU-109|Green Tea Box|Pantry|560|14
+SKU-110|Spiral Grid Notebook|Stationery|640|22
