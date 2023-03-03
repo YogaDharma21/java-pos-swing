@@ -1,0 +1,5 @@
+# sku|name|category|unitPriceCents|stockQty
+SKU-101|Arabica Cold Brew|Beverage|450|24
+SKU-102|Matcha Latte Bottle|Beverage|525|18
+SKU-103|Sourdough Loaf|Bakery|600|15
+SKU-104|Sea Salt Croissant|Bakery|375|20
