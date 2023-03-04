@@ -34,6 +34,14 @@ public class Product {
         return rawSku == null ? "" : rawSku.trim().toUpperCase();
     }
 
+    public static String formatCents(long cents) {
+        boolean negative = cents < 0;
+        long abs = Math.abs(cents);
+        long dollars = abs / 100L;
+        long rem = abs % 100L;
+        return (negative ? "-$" : "$") + dollars + "." + (rem < 10 ? "0" : "") + rem;
+    }
+
     public String getSku() {
         return sku;
     }
@@ -104,7 +112,7 @@ public class Product {
     }
 
     public String formatPrice() {
-        return "$" + (unitPriceCents / 100L) + "." + ((unitPriceCents % 100L) < 10 ? "0" : "") + (unitPriceCents % 100L);
+        return formatCents(unitPriceCents);
     }
 
     @Override
