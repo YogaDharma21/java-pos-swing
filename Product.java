@@ -83,6 +83,16 @@ public class Product {
         stockQty += qty;
     }
 
+    public boolean matchesQuery(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            return true;
+        }
+        String needle = query.trim().toLowerCase();
+        return sku.toLowerCase().contains(needle)
+                || name.toLowerCase().contains(needle)
+                || category.toLowerCase().contains(needle);
+    }
+
     public String toCatalogLine() {
         return String.join("|",
                 sku,
