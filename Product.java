@@ -24,14 +24,18 @@ public class Product {
             throw new IllegalArgumentException("Stock quantity cannot be negative");
         }
         this.sku = normalizeSku(sku);
-        this.name = name.trim();
-        this.category = category.trim();
+        this.name = sanitizeField(name);
+        this.category = sanitizeField(category);
         this.unitPriceCents = unitPriceCents;
         this.stockQty = stockQty;
     }
 
     public static String normalizeSku(String rawSku) {
         return rawSku == null ? "" : rawSku.trim().toUpperCase();
+    }
+
+    public static String sanitizeField(String value) {
+        return value.replace("|", " ").replace("\r", " ").replace("\n", " ").trim();
     }
 
     public static String formatCents(long cents) {
