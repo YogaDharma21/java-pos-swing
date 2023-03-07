@@ -75,7 +75,7 @@ public class DiscountRule {
                 return rule;
             }
         }
-        return NONE;
+        throw new IllegalArgumentException("Unknown discount code: " + code);
     }
 
     public String describe() {
