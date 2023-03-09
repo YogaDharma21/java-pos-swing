@@ -90,4 +90,12 @@ public class DiscountRule {
         }
         return code + " (" + percentOff + "% off)";
     }
+
+    public String effectiveNote(long subtotalCents) {
+        long off = calculateDiscountCents(subtotalCents);
+        if (off <= 0) {
+            return minSubtotalCents > 0 ? code + " requires " + Product.formatCents(minSubtotalCents) + "+" : "No discount";
+        }
+        return code + " applied";
+    }
 }
