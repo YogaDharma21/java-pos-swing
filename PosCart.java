@@ -19,6 +19,19 @@ public class PosCart {
         this.taxRatePercent = taxRatePercent;
     }
 
+    public void addItem(Product product, int quantity) {
+        if (product == null) {
+            throw new IllegalArgumentException("Product must not be null");
+        }
+        CartItem existing = items.get(product.getSku());
+        int newTotal = (existing == null ? 0 : existing.getQuantity()) + quantity;
+        if (existing == null) {
+            items.put(product.getSku(), new CartItem(product, quantity));
+        } else {
+            existing.addQuantity(quantity);
+        }
+    }
+
     public List<CartItem> getItems() {
         return Collections.unmodifiableList(new ArrayList<>(items.values()));
     }
