@@ -23,6 +23,9 @@ public class PosCart {
         if (product == null) {
             throw new IllegalArgumentException("Product must not be null");
         }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
         CartItem existing = items.get(product.getSku());
         int newTotal = (existing == null ? 0 : existing.getQuantity()) + quantity;
         if (existing == null) {
