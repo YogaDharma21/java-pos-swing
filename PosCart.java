@@ -28,6 +28,9 @@ public class PosCart {
         }
         CartItem existing = items.get(product.getSku());
         int newTotal = (existing == null ? 0 : existing.getQuantity()) + quantity;
+        if (newTotal > product.getStockQty()) {
+            throw new IllegalStateException("Requested quantity exceeds available stock for " + product.getSku());
+        }
         if (existing == null) {
             items.put(product.getSku(), new CartItem(product, quantity));
         } else {
