@@ -38,6 +38,22 @@ public class PosCart {
         }
     }
 
+    public void updateQuantity(String sku, int newQuantity) {
+        String norm = Product.normalizeSku(sku);
+        CartItem existing = items.get(norm);
+        if (existing == null) {
+            throw new IllegalArgumentException("Item not in cart: " + norm);
+        }
+        if (newQuantity > existing.getProduct().getStockQty()) {
+            throw new IllegalStateException("Requested quantity exceeds available stock for " + norm);
+        }
+        existing.setQuantity(newQuantity);
+    }
+
+    public boolean removeItem(String sku) {
+        return items.remove(Product.normalizeSku(sku)) != null;
+    }
+
     public List<CartItem> getItems() {
         return Collections.unmodifiableList(new ArrayList<>(items.values()));
     }
