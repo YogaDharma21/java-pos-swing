@@ -44,6 +44,9 @@ public class PosCart {
         if (existing == null) {
             throw new IllegalArgumentException("Item not in cart: " + norm);
         }
+        if (newQuantity < 0) {
+            throw new IllegalArgumentException("Quantity cannot be negative");
+        }
         if (newQuantity > existing.getProduct().getStockQty()) {
             throw new IllegalStateException("Requested quantity exceeds available stock for " + norm);
         }
