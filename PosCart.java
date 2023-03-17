@@ -47,6 +47,10 @@ public class PosCart {
         if (newQuantity < 0) {
             throw new IllegalArgumentException("Quantity cannot be negative");
         }
+        if (newQuantity == 0) {
+            items.remove(norm);
+            return;
+        }
         if (newQuantity > existing.getProduct().getStockQty()) {
             throw new IllegalStateException("Requested quantity exceeds available stock for " + norm);
         }
