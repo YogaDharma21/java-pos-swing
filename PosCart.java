@@ -61,6 +61,27 @@ public class PosCart {
         return items.remove(Product.normalizeSku(sku)) != null;
     }
 
+    public void clear() {
+        items.clear();
+        discountRule = DiscountRule.NONE;
+    }
+
+    public boolean isEmpty() {
+        return items.isEmpty();
+    }
+
+    public int getLineCount() {
+        return items.size();
+    }
+
+    public int getItemCount() {
+        int total = 0;
+        for (CartItem item : items.values()) {
+            total += item.getQuantity();
+        }
+        return total;
+    }
+
     public List<CartItem> getItems() {
         return Collections.unmodifiableList(new ArrayList<>(items.values()));
     }
