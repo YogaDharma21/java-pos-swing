@@ -16,7 +16,14 @@ public class PosCart {
     }
 
     public PosCart(int taxRatePercent) {
+        if (taxRatePercent < 0 || taxRatePercent > 30) {
+            throw new IllegalArgumentException("Tax rate must be between 0 and 30 percent");
+        }
         this.taxRatePercent = taxRatePercent;
+    }
+
+    public int getTaxRatePercent() {
+        return taxRatePercent;
     }
 
     public void addItem(Product product, int quantity) {
