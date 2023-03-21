@@ -57,7 +57,7 @@ public class DiscountRule {
         if (!isApplicable(subtotalCents)) {
             return 0L;
         }
-        long raw = fixedOffCents > 0 ? fixedOffCents : (subtotalCents * percentOff) / 100L;
+        long raw = fixedOffCents > 0 ? fixedOffCents : (subtotalCents * percentOff + 50L) / 100L;
         return Math.min(subtotalCents, Math.max(0L, raw));
     }
 

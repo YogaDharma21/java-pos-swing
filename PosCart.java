@@ -112,7 +112,7 @@ public class PosCart {
 
     public long getTaxCents() {
         long taxable = getTaxableSubtotalCents();
-        return (taxable * taxRatePercent) / 100L;
+        return (taxable * taxRatePercent + 50L) / 100L;
     }
 
     public long getGrandTotalCents() {
