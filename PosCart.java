@@ -93,4 +93,29 @@ public class PosCart {
     public void setDiscountRule(DiscountRule discountRule) {
         this.discountRule = discountRule == null ? DiscountRule.NONE : discountRule;
     }
+
+    public long getSubtotalCents() {
+        long total = 0L;
+        for (CartItem item : items.values()) {
+            total += item.lineSubtotalCents();
+        }
+        return total;
+    }
+
+    public long getDiscountCents() {
+        return discountRule.calculateDiscountCents(getSubtotalCents());
+    }
+
+    public long getTaxableSubtotalCents() {
+        return Math.max(0L, getSubtotalCents() - getDiscountCents());
+    }
+
+    public long getTaxCents() {
+        long taxable = getTaxableSubtotalCents();
+        return (taxable * taxRatePercent) / 100L;
+    }
+
+    public long getGrandTotalCents() {
+        return getTaxableSubtotalCents() + getTaxCents();
+    }
 }
