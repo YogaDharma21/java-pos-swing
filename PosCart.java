@@ -125,4 +125,15 @@ public class PosCart {
     public long getGrandTotalCents() {
         return getTaxableSubtotalCents() + getTaxCents();
     }
+
+    public long calculateChangeCents(long tenderedCents) {
+        if (tenderedCents < 0) {
+            throw new IllegalArgumentException("Tendered cash cannot be negative");
+        }
+        long total = getGrandTotalCents();
+        if (tenderedCents < total) {
+            throw new IllegalArgumentException("Tendered cash is less than grand total");
+        }
+        return tenderedCents - total;
+    }
 }
