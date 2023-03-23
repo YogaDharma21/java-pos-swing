@@ -136,4 +136,12 @@ public class PosCart {
         }
         return tenderedCents - total;
     }
+
+    public long checkout(long tenderedCents) {
+        long change = calculateChangeCents(tenderedCents);
+        for (CartItem item : items.values()) {
+            item.getProduct().deductStock(item.getQuantity());
+        }
+        return change;
+    }
 }
