@@ -138,6 +138,14 @@ public class PosCart {
     }
 
     public long checkout(long tenderedCents) {
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Cannot checkout an empty cart");
+        }
+        for (CartItem item : items.values()) {
+            if (!item.getProduct().hasStock(item.getQuantity())) {
+                throw new IllegalStateException("Stock shortage during checkout for " + item.getProduct().getSku());
+            }
+        }
         long change = calculateChangeCents(tenderedCents);
         for (CartItem item : items.values()) {
             item.getProduct().deductStock(item.getQuantity());
