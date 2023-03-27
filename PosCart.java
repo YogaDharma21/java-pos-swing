@@ -101,6 +101,10 @@ public class PosCart {
         this.discountRule = discountRule == null ? DiscountRule.NONE : discountRule;
     }
 
+    public void applyDiscountCode(String code) {
+        setDiscountRule(DiscountRule.fromCode(code));
+    }
+
     public long getSubtotalCents() {
         long total = 0L;
         for (CartItem item : items.values()) {
