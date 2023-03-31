@@ -24,6 +24,9 @@ public class ReceiptWriter {
         }
         for (String raw : Files.readAllLines(catalogFile, StandardCharsets.UTF_8)) {
             String trimmed = raw.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                continue;
+            }
             products.add(Product.fromCatalogLine(trimmed));
         }
         return products;
