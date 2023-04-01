@@ -31,4 +31,19 @@ public class ReceiptWriter {
         }
         return products;
     }
+
+    public static void saveCatalog(Path catalogFile, Collection<Product> products) throws IOException {
+        Path parent = catalogFile.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        try (BufferedWriter writer = Files.newBufferedWriter(catalogFile, StandardCharsets.UTF_8)) {
+            writer.write("# sku|name|category|unitPriceCents|stockQty");
+            writer.newLine();
+            for (Product product : products) {
+                writer.write(product.toCatalogLine());
+                writer.newLine();
+            }
+        }
+    }
 }
