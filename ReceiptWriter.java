@@ -3,6 +3,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -45,5 +47,29 @@ public class ReceiptWriter {
                 writer.newLine();
             }
         }
+    }
+
+    public static String formatReceipt(PosCart cart, long tenderedCents, String cashierName, LocalDateTime timestamp) {
+        long changeCents = tenderedCents - cart.getGrandTotalCents();
+        String cashier = (cashierName == null || cashierName.trim().isEmpty()) ? "Cashier" : cashierName.trim();
+        LocalDateTime ts = timestamp != null ? timestamp : LocalDateTime.now();
+        String divider = "-".repeat(RECEIPT_WIDTH);
+        String dblDivider = "=".repeat(RECEIPT_WIDTH);
+        StringBuilder sb = new StringBuilder();
+        sb.append("CORNER MART POS").append("\n");
+        sb.append("Cashier: ").append(cashier).append("\n");
+        sb.append("Date:    ").append(ts.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))).append("\n");
+        sb.append(dblDivider).append("\n");
+        for (CartItem item : cart.getItems()) {
+            String title = item.getQuantity() + "x " + item.getProduct().getName();
+            String linePrice = formatCents(item.lineSubtotalCents());
+            sb.append(formatPair(title, linePrice)).append("\n");
+        }
+        return sb.toString();
+    }
+
+    private static String formatPair(String left, String right) {
+        int spaces = Math.max(1, RECEIPT_WIDTH - left.length() - right.length());
+        return left + " ".repeat(spaces) + right;
     }
 }
