@@ -65,6 +65,20 @@ public class ReceiptWriter {
             String linePrice = formatCents(item.lineSubtotalCents());
             sb.append(formatPair(title, linePrice)).append("\n");
         }
+        sb.append(divider).append("\n");
+        sb.append(formatPair("Subtotal", formatCents(cart.getSubtotalCents()))).append("\n");
+        long discountCents = cart.getDiscountCents();
+        if (discountCents > 0) {
+            String label = "Discount (" + cart.getDiscountRule().getCode() + ")";
+            sb.append(formatPair(label, "-" + formatCents(discountCents))).append("\n");
+        }
+        sb.append(formatPair("Tax (" + cart.getTaxRatePercent() + "%)", formatCents(cart.getTaxCents()))).append("\n");
+        sb.append(dblDivider).append("\n");
+        sb.append(formatPair("TOTAL", formatCents(cart.getGrandTotalCents()))).append("\n");
+        sb.append(formatPair("Cash Tendered", formatCents(tenderedCents))).append("\n");
+        sb.append(formatPair("Change Due", formatCents(changeCents))).append("\n");
+        sb.append(divider).append("\n");
+        sb.append("Thank you for shopping!").append("\n");
         return sb.toString();
     }
 
