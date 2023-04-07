@@ -62,6 +62,9 @@ public class ReceiptWriter {
         sb.append(dblDivider).append("\n");
         for (CartItem item : cart.getItems()) {
             String title = item.getQuantity() + "x " + item.getProduct().getName();
+            if (title.length() > 28) {
+                title = title.substring(0, 25) + "...";
+            }
             String linePrice = formatCents(item.lineSubtotalCents());
             sb.append(formatPair(title, linePrice)).append("\n");
         }
