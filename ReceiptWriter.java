@@ -50,7 +50,10 @@ public class ReceiptWriter {
     }
 
     public static String formatReceipt(PosCart cart, long tenderedCents, String cashierName, LocalDateTime timestamp) {
-        long changeCents = tenderedCents - cart.getGrandTotalCents();
+        if (cart == null || cart.isEmpty()) {
+            throw new IllegalArgumentException("Cannot format receipt for empty cart");
+        }
+        long changeCents = cart.calculateChangeCents(tenderedCents);
         String cashier = (cashierName == null || cashierName.trim().isEmpty()) ? "Cashier" : cashierName.trim();
         LocalDateTime ts = timestamp != null ? timestamp : LocalDateTime.now();
         String divider = "-".repeat(RECEIPT_WIDTH);
