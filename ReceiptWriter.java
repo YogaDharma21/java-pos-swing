@@ -92,4 +92,8 @@ public class ReceiptWriter {
         int spaces = Math.max(1, RECEIPT_WIDTH - left.length() - right.length());
         return left + " ".repeat(spaces) + right;
     }
+
+    public static void writeReceiptToFile(Path outputFile, String receiptText) throws IOException {
+        Files.writeString(outputFile, receiptText, StandardCharsets.UTF_8);
+    }
 }
