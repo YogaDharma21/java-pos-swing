@@ -94,6 +94,10 @@ public class ReceiptWriter {
     }
 
     public static void writeReceiptToFile(Path outputFile, String receiptText) throws IOException {
+        Path parent = outputFile.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
         Files.writeString(outputFile, receiptText, StandardCharsets.UTF_8);
     }
 }
