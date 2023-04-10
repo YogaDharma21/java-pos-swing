@@ -98,7 +98,10 @@ public class PosCart {
     }
 
     public void setDiscountRule(DiscountRule discountRule) {
-        this.discountRule = discountRule == null ? DiscountRule.NONE : discountRule;
+        if (discountRule == null) {
+            throw new IllegalArgumentException("DiscountRule must not be null");
+        }
+        this.discountRule = discountRule;
     }
 
     public void applyDiscountCode(String code) {
