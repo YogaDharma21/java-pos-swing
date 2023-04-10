@@ -100,4 +100,9 @@ public class ReceiptWriter {
         }
         Files.writeString(outputFile, receiptText, StandardCharsets.UTF_8);
     }
+
+    public static String defaultReceiptFileName(LocalDateTime timestamp) {
+        LocalDateTime ts = timestamp != null ? timestamp : LocalDateTime.now();
+        return "receipt-" + ts.format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".txt";
+    }
 }
