@@ -93,6 +93,10 @@ public class PosCart {
         return Collections.unmodifiableList(new ArrayList<>(items.values()));
     }
 
+    public CartItem lookupItem(String sku) {
+        return items.get(Product.normalizeSku(sku));
+    }
+
     public DiscountRule getDiscountRule() {
         return discountRule;
     }
