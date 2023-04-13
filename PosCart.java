@@ -138,6 +138,9 @@ public class PosCart {
     }
 
     public long calculateChangeCents(long tenderedCents) {
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Cannot compute change for an empty cart");
+        }
         if (tenderedCents < 0) {
             throw new IllegalArgumentException("Tendered cash cannot be negative");
         }
