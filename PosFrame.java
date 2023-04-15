@@ -45,11 +45,21 @@ public class PosFrame extends JFrame {
         this.catalogPath = catalogPath;
         this.receiptsDir = receiptsDir;
         this.cart = new PosCart();
+        loadCatalogFromDisk();
         initComponents();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setPreferredSize(new Dimension(1120, 680));
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private void loadCatalogFromDisk() {
+        allProducts.clear();
+        try {
+            allProducts.addAll(ReceiptWriter.loadCatalog(catalogPath));
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Failed to load catalog: " + ex.getMessage(), "Catalog Error", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     private void initComponents() {
