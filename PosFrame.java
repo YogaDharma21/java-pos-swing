@@ -39,6 +39,9 @@ public class PosFrame extends JFrame {
     private final transient PosCart cart;
     private final transient List<Product> allProducts = new ArrayList<>();
     private final transient List<Product> filteredProducts = new ArrayList<>();
+    private final DefaultListModel<String> catalogModel = new DefaultListModel<>();
+    private final JList<String> catalogList = new JList<>(catalogModel);
+    private final JTextField searchField = new JTextField();
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -64,6 +67,29 @@ public class PosFrame extends JFrame {
 
     private void initComponents() {
         setLayout(new BorderLayout(10, 10));
+        JPanel leftPanel = new JPanel(new BorderLayout(6, 6));
+        leftPanel.setBorder(BorderFactory.createTitledBorder("Catalog"));
+        leftPanel.setPreferredSize(new Dimension(320, 0));
+        JPanel searchRow = new JPanel(new BorderLayout(4, 4));
+        searchRow.add(new JLabel("Search:"), BorderLayout.WEST);
+        searchRow.add(searchField, BorderLayout.CENTER);
+        leftPanel.add(searchRow, BorderLayout.NORTH);
+        catalogList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        leftPanel.add(new JScrollPane(catalogList), BorderLayout.CENTER);
+        add(leftPanel, BorderLayout.WEST);
+        refreshCatalogList();
+    }
+
+    private void refreshCatalogList() {
+        String query = searchField.getText();
+        filteredProducts.clear();
+        catalogModel.clear();
+        for (Product product : allProducts) {
+            if (product.matchesQuery(query)) {
+                filteredProducts.add(product);
+                catalogModel.addElement(product.toString());
+            }
+        }
     }
 
     private void setStatus(String message) {
