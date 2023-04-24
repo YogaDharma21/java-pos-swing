@@ -76,6 +76,11 @@ public class PosFrame extends JFrame {
         leftPanel.add(searchRow, BorderLayout.NORTH);
         catalogList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         leftPanel.add(new JScrollPane(catalogList), BorderLayout.CENTER);
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { refreshCatalogList(); }
+            @Override public void removeUpdate(DocumentEvent e) { refreshCatalogList(); }
+            @Override public void changedUpdate(DocumentEvent e) { refreshCatalogList(); }
+        });
         add(leftPanel, BorderLayout.WEST);
         refreshCatalogList();
     }
