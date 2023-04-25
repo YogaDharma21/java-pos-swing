@@ -42,6 +42,8 @@ public class PosFrame extends JFrame {
     private final DefaultListModel<String> catalogModel = new DefaultListModel<>();
     private final JList<String> catalogList = new JList<>(catalogModel);
     private final JTextField searchField = new JTextField();
+    private final JSpinner qtySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 99, 1));
+    private final JButton addButton = new JButton("Add to Cart");
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -81,6 +83,12 @@ public class PosFrame extends JFrame {
             @Override public void removeUpdate(DocumentEvent e) { refreshCatalogList(); }
             @Override public void changedUpdate(DocumentEvent e) { refreshCatalogList(); }
         });
+        JPanel addRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        addRow.add(new JLabel("Qty:"));
+        addRow.add(qtySpinner);
+        addRow.add(addButton);
+        addButton.addActionListener(e -> handleAddSelected());
+        leftPanel.add(addRow, BorderLayout.SOUTH);
         add(leftPanel, BorderLayout.WEST);
         refreshCatalogList();
     }
@@ -94,6 +102,23 @@ public class PosFrame extends JFrame {
                 filteredProducts.add(product);
                 catalogModel.addElement(product.toString());
             }
+        }
+    }
+
+    private void handleAddSelected() {
+        int idx = catalogList.getSelectedIndex();
+        if (idx < 0 || idx >= filteredProducts.size()) {
+            JOptionPane.showMessageDialog(this, "Select a product first.", "No Selection", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        Product product = filteredProducts.get(idx);
+        int qty = ((Number) qtySpinner.getValue()).intValue();
+        try {
+            cart.addItem(product, qty);
+            refreshTotals();
+            setStatus("Added " + qty + "x " + product.getName());
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Cart Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
