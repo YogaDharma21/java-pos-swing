@@ -44,12 +44,24 @@ public class PosFrame extends JFrame {
     private final JTextField searchField = new JTextField();
     private final JSpinner qtySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 99, 1));
     private final JButton addButton = new JButton("Add to Cart");
+    private final DefaultTableModel cartTableModel;
+    private final JTable cartTable;
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
         this.catalogPath = catalogPath;
         this.receiptsDir = receiptsDir;
         this.cart = new PosCart();
+        String[] cols = {"SKU", "Item", "Unit Price", "Qty", "Line Total"};
+        this.cartTableModel = new DefaultTableModel(cols, 0) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        this.cartTable = new JTable(cartTableModel);
         loadCatalogFromDisk();
         initComponents();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -91,6 +103,12 @@ public class PosFrame extends JFrame {
         leftPanel.add(addRow, BorderLayout.SOUTH);
         add(leftPanel, BorderLayout.WEST);
         refreshCatalogList();
+        JPanel centerPanel = new JPanel(new BorderLayout(6, 6));
+        centerPanel.setBorder(BorderFactory.createTitledBorder("Active Cart"));
+        cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        cartTable.setRowHeight(24);
+        centerPanel.add(new JScrollPane(cartTable), BorderLayout.CENTER);
+        add(centerPanel, BorderLayout.CENTER);
     }
 
     private void refreshCatalogList() {
