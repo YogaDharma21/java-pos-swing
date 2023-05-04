@@ -108,6 +108,17 @@ public class PosFrame extends JFrame {
         cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         cartTable.setRowHeight(24);
         centerPanel.add(new JScrollPane(cartTable), BorderLayout.CENTER);
+        JPanel cartActions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton plusBtn = new JButton("+1");
+        JButton minusBtn = new JButton("-1");
+        JButton removeBtn = new JButton("Remove");
+        plusBtn.addActionListener(e -> adjustSelectedRow(1));
+        minusBtn.addActionListener(e -> adjustSelectedRow(-1));
+        removeBtn.addActionListener(e -> removeSelectedRow());
+        cartActions.add(plusBtn);
+        cartActions.add(minusBtn);
+        cartActions.add(removeBtn);
+        centerPanel.add(cartActions, BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
     }
 
@@ -155,6 +166,34 @@ public class PosFrame extends JFrame {
         } finally {
         }
         refreshTotals();
+    }
+
+    private void adjustSelectedRow(int delta) {
+        int row = cartTable.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        String sku = cartTableModel.getValueAt(row, 0).toString();
+        CartItem item = cart.lookupItem(sku);
+        if (item == null) {
+            return;
+        }
+        try {
+            cart.updateQuantity(sku, item.getQuantity() + delta);
+            syncCartView();
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Quantity Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void removeSelectedRow() {
+        int row = cartTable.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        String sku = cartTableModel.getValueAt(row, 0).toString();
+        cart.removeItem(sku);
+        syncCartView();
     }
 
     private void setStatus(String message) {
