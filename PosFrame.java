@@ -133,11 +133,28 @@ public class PosFrame extends JFrame {
         int qty = ((Number) qtySpinner.getValue()).intValue();
         try {
             cart.addItem(product, qty);
-            refreshTotals();
+            syncCartView();
             setStatus("Added " + qty + "x " + product.getName());
         } catch (RuntimeException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Cart Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void syncCartView() {
+        try {
+            cartTableModel.setRowCount(0);
+            for (CartItem item : cart.getItems()) {
+                cartTableModel.addRow(new Object[]{
+                        item.getProduct().getSku(),
+                        item.getProduct().getName(),
+                        item.getProduct().formatPrice(),
+                        item.getQuantity(),
+                        item.formatLineTotal()
+                });
+            }
+        } finally {
+        }
+        refreshTotals();
     }
 
     private void setStatus(String message) {
