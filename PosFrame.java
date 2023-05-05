@@ -58,7 +58,7 @@ public class PosFrame extends JFrame {
 
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false;
+                return column == 3;
             }
         };
         this.cartTable = new JTable(cartTableModel);
@@ -107,6 +107,14 @@ public class PosFrame extends JFrame {
         centerPanel.setBorder(BorderFactory.createTitledBorder("Active Cart"));
         cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         cartTable.setRowHeight(24);
+        cartTableModel.addTableModelListener(e -> {
+
+            int row = e.getFirstRow();
+            int col = e.getColumn();
+            if (row >= 0 && col == 3) {
+                handleInlineQtyEdit(row);
+            }
+        });
         centerPanel.add(new JScrollPane(cartTable), BorderLayout.CENTER);
         JPanel cartActions = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton plusBtn = new JButton("+1");
@@ -193,6 +201,18 @@ public class PosFrame extends JFrame {
         }
         String sku = cartTableModel.getValueAt(row, 0).toString();
         cart.removeItem(sku);
+        syncCartView();
+    }
+
+    private void handleInlineQtyEdit(int row) {
+        String sku = cartTableModel.getValueAt(row, 0).toString();
+        Object raw = cartTableModel.getValueAt(row, 3);
+        try {
+            int qty = Integer.parseInt(raw.toString().trim());
+            cart.updateQuantity(sku, qty);
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this, "Invalid quantity: " + ex.getMessage(), "Quantity Error", JOptionPane.ERROR_MESSAGE);
+        }
         syncCartView();
     }
 
