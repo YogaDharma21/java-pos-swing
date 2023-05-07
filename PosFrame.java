@@ -126,6 +126,9 @@ public class PosFrame extends JFrame {
         cartActions.add(plusBtn);
         cartActions.add(minusBtn);
         cartActions.add(removeBtn);
+        JButton clearBtn = new JButton("Clear Cart");
+        clearBtn.addActionListener(e -> handleClearCart());
+        cartActions.add(clearBtn);
         centerPanel.add(cartActions, BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
     }
@@ -214,6 +217,19 @@ public class PosFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "Invalid quantity: " + ex.getMessage(), "Quantity Error", JOptionPane.ERROR_MESSAGE);
         }
         syncCartView();
+    }
+
+    private void handleClearCart() {
+        if (cart.isEmpty()) {
+            setStatus("Cart is already empty.");
+            return;
+        }
+        cart.clear();
+        if (promoCombo.getItemCount() > 0) {
+            promoCombo.setSelectedIndex(0);
+        }
+        syncCartView();
+        setStatus("Cart cleared.");
     }
 
     private void setStatus(String message) {
