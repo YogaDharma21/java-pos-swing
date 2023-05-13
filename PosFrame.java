@@ -46,6 +46,7 @@ public class PosFrame extends JFrame {
     private final JButton addButton = new JButton("Add to Cart");
     private final DefaultTableModel cartTableModel;
     private final JTable cartTable;
+    private final JComboBox<String> promoCombo = new JComboBox<>();
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -131,6 +132,25 @@ public class PosFrame extends JFrame {
         cartActions.add(clearBtn);
         centerPanel.add(cartActions, BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
+        JPanel rightPanel = new JPanel(new BorderLayout(8, 8));
+        rightPanel.setPreferredSize(new Dimension(380, 0));
+        JPanel controlsTop = new JPanel(new BorderLayout(6, 6));
+        for (DiscountRule rule : DiscountRule.availableRules()) {
+            promoCombo.addItem(rule.getCode());
+        }
+        promoCombo.addActionListener(e -> {
+            Object selected = promoCombo.getSelectedItem();
+            if (selected != null) {
+                cart.applyDiscountCode(selected.toString());
+                refreshTotals();
+            }
+        });
+        JPanel promoRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        promoRow.add(new JLabel("Promo:"));
+        promoRow.add(promoCombo);
+        controlsTop.add(promoRow, BorderLayout.NORTH);
+        rightPanel.add(controlsTop, BorderLayout.NORTH);
+        add(rightPanel, BorderLayout.EAST);
     }
 
     private void refreshCatalogList() {
