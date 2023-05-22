@@ -51,6 +51,9 @@ public class PosFrame extends JFrame {
     private final JLabel discountLabel = new JLabel("$0.00");
     private final JLabel taxLabel = new JLabel("$0.00");
     private final JLabel totalLabel = new JLabel("$0.00");
+    private final JTextField cashierField = new JTextField("Cashier", 10);
+    private final JTextField tenderedField = new JTextField("20.00", 8);
+    private final JButton checkoutButton = new JButton("Checkout");
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -164,6 +167,14 @@ public class PosFrame extends JFrame {
         summaryGrid.add(new JLabel("Grand Total:"));
         summaryGrid.add(totalLabel);
         controlsTop.add(summaryGrid, BorderLayout.CENTER);
+        JPanel payGrid = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        payGrid.add(new JLabel("Cashier:"));
+        payGrid.add(cashierField);
+        payGrid.add(new JLabel("Cash ($):"));
+        payGrid.add(tenderedField);
+        checkoutButton.addActionListener(e -> handleCheckout());
+        payGrid.add(checkoutButton);
+        controlsTop.add(payGrid, BorderLayout.SOUTH);
         rightPanel.add(controlsTop, BorderLayout.NORTH);
         add(rightPanel, BorderLayout.EAST);
     }
@@ -272,6 +283,25 @@ public class PosFrame extends JFrame {
         discountLabel.setText("-" + ReceiptWriter.formatCents(cart.getDiscountCents()));
         taxLabel.setText(ReceiptWriter.formatCents(cart.getTaxCents()));
         totalLabel.setText(ReceiptWriter.formatCents(cart.getGrandTotalCents()));
+    }
+
+    private void handleCheckout() {
+        if (cart.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Add items before checkout.", "Empty Cart", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        long tenderedCents;
+        tenderedCents = Math.round(Double.parseDouble(tenderedField.getText().trim()) * 100.0);
+        try {
+            LocalDateTime now = LocalDateTime.now();
+            String receipt = ReceiptWriter.formatReceipt(cart, tenderedCents, cashierField.getText(), now);
+            cart.checkout(tenderedCents);
+            cart.clear();
+            syncCartView();
+            setStatus("Checkout completed.");
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Checkout Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void setStatus(String message) {
