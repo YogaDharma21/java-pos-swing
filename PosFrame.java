@@ -47,6 +47,10 @@ public class PosFrame extends JFrame {
     private final DefaultTableModel cartTableModel;
     private final JTable cartTable;
     private final JComboBox<String> promoCombo = new JComboBox<>();
+    private final JLabel subtotalLabel = new JLabel("$0.00");
+    private final JLabel discountLabel = new JLabel("$0.00");
+    private final JLabel taxLabel = new JLabel("$0.00");
+    private final JLabel totalLabel = new JLabel("$0.00");
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -149,6 +153,17 @@ public class PosFrame extends JFrame {
         promoRow.add(new JLabel("Promo:"));
         promoRow.add(promoCombo);
         controlsTop.add(promoRow, BorderLayout.NORTH);
+        JPanel summaryGrid = new JPanel(new GridLayout(4, 2, 6, 4));
+        summaryGrid.setBorder(BorderFactory.createTitledBorder("Totals"));
+        summaryGrid.add(new JLabel("Subtotal:"));
+        summaryGrid.add(subtotalLabel);
+        summaryGrid.add(new JLabel("Discount:"));
+        summaryGrid.add(discountLabel);
+        summaryGrid.add(new JLabel("Tax:"));
+        summaryGrid.add(taxLabel);
+        summaryGrid.add(new JLabel("Grand Total:"));
+        summaryGrid.add(totalLabel);
+        controlsTop.add(summaryGrid, BorderLayout.CENTER);
         rightPanel.add(controlsTop, BorderLayout.NORTH);
         add(rightPanel, BorderLayout.EAST);
     }
@@ -250,6 +265,13 @@ public class PosFrame extends JFrame {
         }
         syncCartView();
         setStatus("Cart cleared.");
+    }
+
+    private void refreshTotals() {
+        subtotalLabel.setText(ReceiptWriter.formatCents(cart.getSubtotalCents()));
+        discountLabel.setText("-" + ReceiptWriter.formatCents(cart.getDiscountCents()));
+        taxLabel.setText(ReceiptWriter.formatCents(cart.getTaxCents()));
+        totalLabel.setText(ReceiptWriter.formatCents(cart.getGrandTotalCents()));
     }
 
     private void setStatus(String message) {
