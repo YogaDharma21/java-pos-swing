@@ -301,6 +301,11 @@ public class PosFrame extends JFrame {
             String receipt = ReceiptWriter.formatReceipt(cart, tenderedCents, cashierField.getText(), now);
             cart.checkout(tenderedCents);
             receiptArea.setText(receipt);
+            try {
+                ReceiptWriter.saveCatalog(catalogPath, allProducts);
+            } catch (IOException ioEx) {
+                JOptionPane.showMessageDialog(this, "Could not save catalog stock: " + ioEx.getMessage(), "Save Warning", JOptionPane.WARNING_MESSAGE);
+            }
             cart.clear();
             syncCartView();
             setStatus("Checkout completed.");
