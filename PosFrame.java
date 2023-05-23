@@ -54,6 +54,7 @@ public class PosFrame extends JFrame {
     private final JTextField cashierField = new JTextField("Cashier", 10);
     private final JTextField tenderedField = new JTextField("20.00", 8);
     private final JButton checkoutButton = new JButton("Checkout");
+    private final JTextArea receiptArea = new JTextArea(14, 42);
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -176,6 +177,9 @@ public class PosFrame extends JFrame {
         payGrid.add(checkoutButton);
         controlsTop.add(payGrid, BorderLayout.SOUTH);
         rightPanel.add(controlsTop, BorderLayout.NORTH);
+        receiptArea.setEditable(false);
+        receiptArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        rightPanel.add(new JScrollPane(receiptArea), BorderLayout.CENTER);
         add(rightPanel, BorderLayout.EAST);
     }
 
@@ -296,6 +300,7 @@ public class PosFrame extends JFrame {
             LocalDateTime now = LocalDateTime.now();
             String receipt = ReceiptWriter.formatReceipt(cart, tenderedCents, cashierField.getText(), now);
             cart.checkout(tenderedCents);
+            receiptArea.setText(receipt);
             cart.clear();
             syncCartView();
             setStatus("Checkout completed.");
