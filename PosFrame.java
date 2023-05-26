@@ -55,6 +55,8 @@ public class PosFrame extends JFrame {
     private final JTextField tenderedField = new JTextField("20.00", 8);
     private final JButton checkoutButton = new JButton("Checkout");
     private final JTextArea receiptArea = new JTextArea(14, 42);
+    private final JButton saveReceiptButton = new JButton("Save Receipt");
+    private String lastReceiptText = "";
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -180,6 +182,11 @@ public class PosFrame extends JFrame {
         receiptArea.setEditable(false);
         receiptArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         rightPanel.add(new JScrollPane(receiptArea), BorderLayout.CENTER);
+        JPanel receiptActions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        saveReceiptButton.setEnabled(false);
+        saveReceiptButton.addActionListener(e -> handleSaveReceipt());
+        receiptActions.add(saveReceiptButton);
+        rightPanel.add(receiptActions, BorderLayout.SOUTH);
         add(rightPanel, BorderLayout.EAST);
     }
 
@@ -301,6 +308,8 @@ public class PosFrame extends JFrame {
             String receipt = ReceiptWriter.formatReceipt(cart, tenderedCents, cashierField.getText(), now);
             cart.checkout(tenderedCents);
             receiptArea.setText(receipt);
+            lastReceiptText = receipt;
+            saveReceiptButton.setEnabled(true);
             try {
                 ReceiptWriter.saveCatalog(catalogPath, allProducts);
             } catch (IOException ioEx) {
@@ -311,6 +320,19 @@ public class PosFrame extends JFrame {
             setStatus("Checkout completed.");
         } catch (RuntimeException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Checkout Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void handleSaveReceipt() {
+        if (lastReceiptText.isEmpty()) {
+            return;
+        }
+        Path outFile = receiptsDir.resolve(ReceiptWriter.defaultReceiptFileName(LocalDateTime.now()));
+        try {
+            ReceiptWriter.writeReceiptToFile(outFile, lastReceiptText);
+            setStatus("Saved receipt to " + outFile.getFileName());
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Failed to save receipt: " + ex.getMessage(), "IO Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
