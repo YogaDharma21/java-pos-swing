@@ -317,6 +317,7 @@ public class PosFrame extends JFrame {
             }
             cart.clear();
             syncCartView();
+            refreshCatalogList();
             setStatus("Checkout completed.");
         } catch (RuntimeException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Checkout Error", JOptionPane.ERROR_MESSAGE);
