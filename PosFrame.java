@@ -92,6 +92,14 @@ public class PosFrame extends JFrame {
 
     private void initComponents() {
         setLayout(new BorderLayout(10, 10));
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(new Color(18, 19, 22));
+        header.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        JLabel title = new JLabel("CORNER MART POS CASHIER");
+        title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+        title.setForeground(new Color(244, 244, 242));
+        header.add(title, BorderLayout.WEST);
+        add(header, BorderLayout.NORTH);
         JPanel leftPanel = new JPanel(new BorderLayout(6, 6));
         leftPanel.setBorder(BorderFactory.createTitledBorder("Catalog"));
         leftPanel.setPreferredSize(new Dimension(320, 0));
