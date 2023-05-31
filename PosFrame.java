@@ -126,6 +126,11 @@ public class PosFrame extends JFrame {
         centerPanel.setBorder(BorderFactory.createTitledBorder("Active Cart"));
         cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         cartTable.setRowHeight(24);
+        DefaultTableCellRenderer rightAlign = new DefaultTableCellRenderer();
+        rightAlign.setHorizontalAlignment(SwingConstants.RIGHT);
+        cartTable.getColumnModel().getColumn(2).setCellRenderer(rightAlign);
+        cartTable.getColumnModel().getColumn(3).setCellRenderer(rightAlign);
+        cartTable.getColumnModel().getColumn(4).setCellRenderer(rightAlign);
         cartTableModel.addTableModelListener(e -> {
 
             int row = e.getFirstRow();
