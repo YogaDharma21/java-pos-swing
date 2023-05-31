@@ -315,7 +315,13 @@ public class PosFrame extends JFrame {
             return;
         }
         long tenderedCents;
-        tenderedCents = Math.round(Double.parseDouble(tenderedField.getText().trim()) * 100.0);
+        try {
+            double dollars = Double.parseDouble(tenderedField.getText().trim());
+            tenderedCents = Math.round(dollars * 100.0);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Enter a valid cash amount (e.g. 25.00).", "Input Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         try {
             LocalDateTime now = LocalDateTime.now();
             String receipt = ReceiptWriter.formatReceipt(cart, tenderedCents, cashierField.getText(), now);
