@@ -57,6 +57,7 @@ public class PosFrame extends JFrame {
     private final JTextArea receiptArea = new JTextArea(14, 42);
     private final JButton saveReceiptButton = new JButton("Save Receipt");
     private String lastReceiptText = "";
+    private boolean syncingTable = false;
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -132,7 +133,7 @@ public class PosFrame extends JFrame {
         cartTable.getColumnModel().getColumn(3).setCellRenderer(rightAlign);
         cartTable.getColumnModel().getColumn(4).setCellRenderer(rightAlign);
         cartTableModel.addTableModelListener(e -> {
-
+            if (syncingTable) { return; }
             int row = e.getFirstRow();
             int col = e.getColumn();
             if (row >= 0 && col == 3) {
@@ -233,6 +234,7 @@ public class PosFrame extends JFrame {
     }
 
     private void syncCartView() {
+        syncingTable = true;
         try {
             cartTableModel.setRowCount(0);
             for (CartItem item : cart.getItems()) {
@@ -245,6 +247,7 @@ public class PosFrame extends JFrame {
                 });
             }
         } finally {
+            syncingTable = false;
         }
         refreshTotals();
     }
