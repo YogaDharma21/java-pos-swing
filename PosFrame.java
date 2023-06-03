@@ -58,6 +58,7 @@ public class PosFrame extends JFrame {
     private final JButton saveReceiptButton = new JButton("Save Receipt");
     private String lastReceiptText = "";
     private boolean syncingTable = false;
+    private final JLabel statusLabel = new JLabel("Ready");
 
     public PosFrame(Path catalogPath, Path receiptsDir) {
         super("Corner Mart POS");
@@ -202,6 +203,10 @@ public class PosFrame extends JFrame {
         receiptActions.add(saveReceiptButton);
         rightPanel.add(receiptActions, BorderLayout.SOUTH);
         add(rightPanel, BorderLayout.EAST);
+        JPanel statusBar = new JPanel(new BorderLayout());
+        statusBar.setBorder(BorderFactory.createEmptyBorder(4, 10, 6, 10));
+        statusBar.add(statusLabel, BorderLayout.WEST);
+        add(statusBar, BorderLayout.SOUTH);
     }
 
     private void refreshCatalogList() {
@@ -360,6 +365,6 @@ public class PosFrame extends JFrame {
     }
 
     private void setStatus(String message) {
-        setTitle("Corner Mart POS - " + message);
+        statusLabel.setText(message + " | Items in cart: " + cart.getItemCount());
     }
 }
