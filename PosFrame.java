@@ -31,7 +31,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-public class PosFrame extends JFrame {
+public final class PosFrame extends JFrame {
     private static final long serialVersionUID = 1L;
 
     private final transient Path catalogPath;
