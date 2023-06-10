@@ -9,6 +9,24 @@ public class App {
     public static void main(String[] args) {
         Path catalogPath = Paths.get("data", "catalog.txt");
         Path receiptsDir = Paths.get("receipts");
+        boolean verifyOnly = false;
+        for (int i = 0; i < args.length; i++) {
+            if ("--catalog".equals(args[i]) && i + 1 < args.length) {
+                catalogPath = Paths.get(args[++i]);
+            } else if ("--verify-catalog".equals(args[i])) {
+                verifyOnly = true;
+            }
+        }
+        if (verifyOnly) {
+            try {
+                List<Product> products = ReceiptWriter.loadCatalog(catalogPath);
+                System.out.println("Catalog verified: " + products.size() + " products loaded from " + catalogPath);
+            } catch (IOException ex) {
+                System.err.println("Catalog verification failed: " + ex.getMessage());
+                System.exit(1);
+            }
+            return;
+        }
         final Path effectiveCatalog = catalogPath;
         final Path effectiveReceipts = receiptsDir;
         SwingUtilities.invokeLater(() -> {
