@@ -19,6 +19,10 @@ public class App {
         }
         if (verifyOnly) {
             try {
+                if (!Files.exists(catalogPath)) {
+                    System.out.println("Catalog file not found: " + catalogPath);
+                    return;
+                }
                 List<Product> products = ReceiptWriter.loadCatalog(catalogPath);
                 System.out.println("Catalog verified: " + products.size() + " products loaded from " + catalogPath);
             } catch (IOException ex) {
