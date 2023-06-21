@@ -13,6 +13,7 @@ public class PosTest {
     public static void main(String[] args) throws Exception {
         testProductValidationAndStock();
         testCartItemValidation();
+        testCartAddMergeAndTotals();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -77,5 +78,19 @@ public class PosTest {
         assertThrows(IllegalArgumentException.class, () -> new CartItem(null, 1), "Null product rejected");
         assertThrows(IllegalArgumentException.class, () -> new CartItem(bread, 0), "Zero quantity rejected");
         assertThrows(IllegalArgumentException.class, () -> new CartItem(bread, -2), "Negative quantity rejected");
+    }
+
+    private static void testCartAddMergeAndTotals() {
+        PosCart cart = new PosCart();
+        Product coffee = new Product("SKU-101", "Cold Brew", "Beverage", 450L, 10);
+        Product pastry = new Product("SKU-104", "Croissant", "Bakery", 375L, 10);
+        cart.addItem(coffee, 2);
+        cart.addItem(coffee, 1);
+        cart.addItem(pastry, 2);
+        assertEquals(2, cart.getLineCount(), "Merged distinct line count");
+        assertEquals(5, cart.getItemCount(), "Total unit count");
+        assertEquals(2100L, cart.getSubtotalCents(), "Subtotal 3*450 + 2*375 = 2100");
+        assertEquals(168L, cart.getTaxCents(), "8% tax on 2100 = 168");
+        assertEquals(2268L, cart.getGrandTotalCents(), "Grand total 2268");
     }
 }
