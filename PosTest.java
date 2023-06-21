@@ -12,6 +12,7 @@ public class PosTest {
 
     public static void main(String[] args) throws Exception {
         testProductValidationAndStock();
+        testCartItemValidation();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -66,5 +67,15 @@ public class PosTest {
         assertThrows(IllegalArgumentException.class, () -> new Product("SKU-1", "Name", "Cat", 0L, 1), "Zero price rejected");
         assertThrows(IllegalArgumentException.class, () -> new Product("SKU-1", "Name", "Cat", 100L, -1), "Negative stock rejected");
         assertThrows(IllegalStateException.class, () -> coffee.deductStock(20), "Over-deduction rejected");
+    }
+
+    private static void testCartItemValidation() {
+        Product bread = new Product("SKU-103", "Sourdough", "Bakery", 600L, 5);
+        CartItem item = new CartItem(bread, 2);
+        assertEquals(1200L, item.lineSubtotalCents(), "Line subtotal math");
+        assertEquals("$12.00", item.formatLineTotal(), "Formatted line total");
+        assertThrows(IllegalArgumentException.class, () -> new CartItem(null, 1), "Null product rejected");
+        assertThrows(IllegalArgumentException.class, () -> new CartItem(bread, 0), "Zero quantity rejected");
+        assertThrows(IllegalArgumentException.class, () -> new CartItem(bread, -2), "Negative quantity rejected");
     }
 }
