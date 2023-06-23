@@ -14,6 +14,7 @@ public class PosTest {
         testProductValidationAndStock();
         testCartItemValidation();
         testCartAddMergeAndTotals();
+        testNegativeQuantityGuards();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -92,5 +93,16 @@ public class PosTest {
         assertEquals(2100L, cart.getSubtotalCents(), "Subtotal 3*450 + 2*375 = 2100");
         assertEquals(168L, cart.getTaxCents(), "8% tax on 2100 = 168");
         assertEquals(2268L, cart.getGrandTotalCents(), "Grand total 2268");
+    }
+
+    private static void testNegativeQuantityGuards() {
+        PosCart cart = new PosCart();
+        Product tea = new Product("SKU-109", "Green Tea", "Pantry", 560L, 10);
+        assertThrows(IllegalArgumentException.class, () -> cart.addItem(tea, -3), "Negative addItem quantity rejected");
+        assertThrows(IllegalArgumentException.class, () -> cart.addItem(tea, 0), "Zero addItem quantity rejected");
+        cart.addItem(tea, 2);
+        assertThrows(IllegalArgumentException.class, () -> cart.updateQuantity("SKU-109", -1), "Negative updateQuantity rejected");
+        assertThrows(IllegalArgumentException.class, () -> cart.lookupItem("SKU-109").setQuantity(-4), "Negative CartItem.setQuantity rejected");
+        assertEquals(2, cart.lookupItem("SKU-109").getQuantity(), "Quantity unchanged after rejected negative edits");
     }
 }
