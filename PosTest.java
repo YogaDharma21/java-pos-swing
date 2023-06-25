@@ -16,6 +16,7 @@ public class PosTest {
         testCartAddMergeAndTotals();
         testNegativeQuantityGuards();
         testStockCeilingGuard();
+        testZeroQuantityRemovesLine();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -113,5 +114,13 @@ public class PosTest {
         cart.addItem(mug, 2);
         assertThrows(IllegalStateException.class, () -> cart.addItem(mug, 2), "Merged add exceeding stock rejected");
         assertThrows(IllegalStateException.class, () -> cart.updateQuantity("SKU-113", 4), "Update exceeding stock rejected");
+    }
+
+    private static void testZeroQuantityRemovesLine() {
+        PosCart cart = new PosCart();
+        Product water = new Product("SKU-107", "Mineral Water", "Beverage", 220L, 20);
+        cart.addItem(water, 3);
+        cart.updateQuantity("SKU-107", 0);
+        assertTrue(cart.isEmpty(), "Zero quantity update removes item from cart");
     }
 }
