@@ -15,6 +15,7 @@ public class PosTest {
         testCartItemValidation();
         testCartAddMergeAndTotals();
         testNegativeQuantityGuards();
+        testStockCeilingGuard();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -104,5 +105,13 @@ public class PosTest {
         assertThrows(IllegalArgumentException.class, () -> cart.updateQuantity("SKU-109", -1), "Negative updateQuantity rejected");
         assertThrows(IllegalArgumentException.class, () -> cart.lookupItem("SKU-109").setQuantity(-4), "Negative CartItem.setQuantity rejected");
         assertEquals(2, cart.lookupItem("SKU-109").getQuantity(), "Quantity unchanged after rejected negative edits");
+    }
+
+    private static void testStockCeilingGuard() {
+        PosCart cart = new PosCart();
+        Product mug = new Product("SKU-113", "Pour Over Mug", "Merchandise", 1800L, 3);
+        cart.addItem(mug, 2);
+        assertThrows(IllegalStateException.class, () -> cart.addItem(mug, 2), "Merged add exceeding stock rejected");
+        assertThrows(IllegalStateException.class, () -> cart.updateQuantity("SKU-113", 4), "Update exceeding stock rejected");
     }
 }
