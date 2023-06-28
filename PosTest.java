@@ -17,6 +17,7 @@ public class PosTest {
         testNegativeQuantityGuards();
         testStockCeilingGuard();
         testZeroQuantityRemovesLine();
+        testBasicDiscountsAndRounding();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -122,5 +123,15 @@ public class PosTest {
         cart.addItem(water, 3);
         cart.updateQuantity("SKU-107", 0);
         assertTrue(cart.isEmpty(), "Zero quantity update removes item from cart");
+    }
+
+    private static void testBasicDiscountsAndRounding() {
+        PosCart cart = new PosCart();
+        Product snack = new Product("SKU-105", "Almonds", "Snacks", 750L, 10);
+        cart.addItem(snack, 1);
+        cart.applyDiscountCode("NONE");
+        assertEquals(0L, cart.getDiscountCents(), "NONE discount is 0");
+        cart.applyDiscountCode("MEMBER5");
+        assertEquals(38L, cart.getDiscountCents(), "5% of 750 = 37.5 -> rounded half-up to 38");
     }
 }
