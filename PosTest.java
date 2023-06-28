@@ -18,6 +18,7 @@ public class PosTest {
         testStockCeilingGuard();
         testZeroQuantityRemovesLine();
         testBasicDiscountsAndRounding();
+        testDiscountThresholds();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -133,5 +134,19 @@ public class PosTest {
         assertEquals(0L, cart.getDiscountCents(), "NONE discount is 0");
         cart.applyDiscountCode("MEMBER5");
         assertEquals(38L, cart.getDiscountCents(), "5% of 750 = 37.5 -> rounded half-up to 38");
+    }
+
+    private static void testDiscountThresholds() {
+        PosCart cart = new PosCart();
+        Product item = new Product("SKU-199", "Gift Box", "Merchandise", 1000L, 10);
+        cart.addItem(item, 1);
+        cart.applyDiscountCode("BULK10");
+        assertEquals(0L, cart.getDiscountCents(), "BULK10 does not apply under $20.00");
+        cart.addItem(item, 1);
+        assertEquals(200L, cart.getDiscountCents(), "BULK10 applies 10% at $20.00");
+        cart.applyDiscountCode("WELCOME5");
+        assertEquals(0L, cart.getDiscountCents(), "WELCOME5 does not apply under $25.00");
+        cart.addItem(item, 1);
+        assertEquals(500L, cart.getDiscountCents(), "WELCOME5 applies $5.00 off at $30.00");
     }
 }
