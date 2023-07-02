@@ -19,6 +19,7 @@ public class PosTest {
         testZeroQuantityRemovesLine();
         testBasicDiscountsAndRounding();
         testDiscountThresholds();
+        testDiscountCapAndTaxOnDiscountedSubtotal();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -148,5 +149,17 @@ public class PosTest {
         assertEquals(0L, cart.getDiscountCents(), "WELCOME5 does not apply under $25.00");
         cart.addItem(item, 1);
         assertEquals(500L, cart.getDiscountCents(), "WELCOME5 applies $5.00 off at $30.00");
+    }
+
+    private static void testDiscountCapAndTaxOnDiscountedSubtotal() {
+        DiscountRule bigFixed = new DiscountRule("BIG", 0, 5000L, 0L);
+        assertEquals(1200L, bigFixed.calculateDiscountCents(1200L), "Discount capped at subtotal");
+        PosCart cart = new PosCart(8);
+        Product bag = new Product("SKU-112", "Tote Bag", "Merchandise", 2000L, 5);
+        cart.addItem(bag, 1);
+        cart.setDiscountRule(DiscountRule.BULK_10);
+        assertEquals(1800L, cart.getTaxableSubtotalCents(), "Taxable subtotal after 10% off 2000");
+        assertEquals(144L, cart.getTaxCents(), "8% tax on discounted 1800 = 144");
+        assertEquals(1944L, cart.getGrandTotalCents(), "Grand total after discount and tax");
     }
 }
