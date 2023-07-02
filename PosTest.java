@@ -20,6 +20,7 @@ public class PosTest {
         testBasicDiscountsAndRounding();
         testDiscountThresholds();
         testDiscountCapAndTaxOnDiscountedSubtotal();
+        testTenderChangeAndCheckoutStockDeduction();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -161,5 +162,16 @@ public class PosTest {
         assertEquals(1800L, cart.getTaxableSubtotalCents(), "Taxable subtotal after 10% off 2000");
         assertEquals(144L, cart.getTaxCents(), "8% tax on discounted 1800 = 144");
         assertEquals(1944L, cart.getGrandTotalCents(), "Grand total after discount and tax");
+    }
+
+    private static void testTenderChangeAndCheckoutStockDeduction() {
+        PosCart cart = new PosCart(8);
+        Product coffee = new Product("SKU-101", "Cold Brew", "Beverage", 500L, 6);
+        cart.addItem(coffee, 2);
+        assertEquals(1080L, cart.getGrandTotalCents(), "Total with 8% tax");
+        assertThrows(IllegalArgumentException.class, () -> cart.calculateChangeCents(1000L), "Underpayment rejected");
+        long change = cart.checkout(1500L);
+        assertEquals(420L, change, "Change computed accurately");
+        assertEquals(4, coffee.getStockQty(), "Product stock deducted after checkout");
     }
 }
