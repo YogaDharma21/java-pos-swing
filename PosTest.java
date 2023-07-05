@@ -21,6 +21,7 @@ public class PosTest {
         testDiscountThresholds();
         testDiscountCapAndTaxOnDiscountedSubtotal();
         testTenderChangeAndCheckoutStockDeduction();
+        testReceiptFormatting();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -173,5 +174,24 @@ public class PosTest {
         long change = cart.checkout(1500L);
         assertEquals(420L, change, "Change computed accurately");
         assertEquals(4, coffee.getStockQty(), "Product stock deducted after checkout");
+    }
+
+    private static void testReceiptFormatting() {
+        PosCart cart = new PosCart(8);
+        Product loaf = new Product("SKU-103", "Artisanal Country Sourdough Bread Loaf", "Bakery", 1000L, 5);
+        cart.addItem(loaf, 2);
+        cart.applyDiscountCode("BULK10");
+        LocalDateTime ts = LocalDateTime.of(2023, 6, 15, 14, 30, 0);
+        String receipt = ReceiptWriter.formatReceipt(cart, 2500L, "Rina", ts);
+        assertTrue(receipt.contains("CORNER MART POS"), "Receipt header present");
+        assertTrue(receipt.contains("Cashier: Rina"), "Cashier name present");
+        assertTrue(receipt.contains("2x Artisanal Country"), "Truncated line item present");
+        assertTrue(receipt.contains("Discount (BULK10)"), "Discount line present");
+        assertTrue(receipt.contains("-$2.00"), "Discount value present");
+        assertTrue(receipt.contains("Tax (8%)"), "Tax line present");
+        assertTrue(receipt.contains("TOTAL"), "Total line present");
+        assertTrue(receipt.contains("$19.44"), "Grand total present");
+        assertTrue(receipt.contains("$25.00"), "Tendered cash present");
+        assertTrue(receipt.contains("$5.56"), "Change due present");
     }
 }
