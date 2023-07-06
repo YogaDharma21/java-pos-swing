@@ -23,6 +23,7 @@ public class PosTest {
         testTenderChangeAndCheckoutStockDeduction();
         testReceiptFormatting();
         testCatalogAndReceiptFileRoundTrip();
+        testSeededCatalogFixture();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -218,5 +219,14 @@ public class PosTest {
             assertEquals(receipt, readBack, "Receipt file round-trip matches");
         }
         deleteTree(tmpDir);
+    }
+
+    private static void testSeededCatalogFixture() throws IOException {
+        Path fixture = Paths.get("data", "catalog.txt");
+        if (!Files.exists(fixture)) {
+            return;
+        }
+        List<Product> catalog = ReceiptWriter.loadCatalog(fixture);
+        assertTrue(catalog.size() >= 12, "Seeded data/catalog.txt loads at least 12 items");
     }
 }
