@@ -22,6 +22,7 @@ public class PosTest {
         testDiscountCapAndTaxOnDiscountedSubtotal();
         testTenderChangeAndCheckoutStockDeduction();
         testReceiptFormatting();
+        testCatalogAndReceiptFileRoundTrip();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -193,5 +194,29 @@ public class PosTest {
         assertTrue(receipt.contains("$19.44"), "Grand total present");
         assertTrue(receipt.contains("$25.00"), "Tendered cash present");
         assertTrue(receipt.contains("$5.56"), "Change due present");
+    }
+
+    private static void testCatalogAndReceiptFileRoundTrip() throws IOException {
+        Path tmpDir = Files.createTempDirectory("java-pos-test-");
+        {
+            Path catFile = tmpDir.resolve("catalog.txt");
+            Product p1 = new Product("SKU-201", "Espresso", "Beverage", 350L, 12);
+            Product p2 = new Product("SKU-202", "Bagel", "Bakery", 280L, 8);
+            ReceiptWriter.saveCatalog(catFile, List.of(p1, p2));
+            List<Product> loaded = ReceiptWriter.loadCatalog(catFile);
+            assertEquals(2, loaded.size(), "Loaded catalog size");
+            assertEquals("SKU-201", loaded.get(0).getSku(), "First SKU preserved");
+            assertEquals(8, loaded.get(1).getStockQty(), "Stock qty preserved");
+
+            PosCart cart = new PosCart(8);
+            cart.addItem(loaded.get(0), 2);
+            LocalDateTime ts = LocalDateTime.of(2023, 7, 1, 9, 15, 0);
+            String receipt = ReceiptWriter.formatReceipt(cart, 1000L, "Budi", ts);
+            Path recFile = tmpDir.resolve("receipts").resolve(ReceiptWriter.defaultReceiptFileName(ts));
+            ReceiptWriter.writeReceiptToFile(recFile, receipt);
+            String readBack = Files.readString(recFile, StandardCharsets.UTF_8);
+            assertEquals(receipt, readBack, "Receipt file round-trip matches");
+        }
+        deleteTree(tmpDir);
     }
 }
