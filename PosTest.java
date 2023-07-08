@@ -199,7 +199,7 @@ public class PosTest {
 
     private static void testCatalogAndReceiptFileRoundTrip() throws IOException {
         Path tmpDir = Files.createTempDirectory("java-pos-test-");
-        {
+        try {
             Path catFile = tmpDir.resolve("catalog.txt");
             Product p1 = new Product("SKU-201", "Espresso", "Beverage", 350L, 12);
             Product p2 = new Product("SKU-202", "Bagel", "Bakery", 280L, 8);
@@ -217,8 +217,9 @@ public class PosTest {
             ReceiptWriter.writeReceiptToFile(recFile, receipt);
             String readBack = Files.readString(recFile, StandardCharsets.UTF_8);
             assertEquals(receipt, readBack, "Receipt file round-trip matches");
+        } finally {
+            deleteTree(tmpDir);
         }
-        deleteTree(tmpDir);
     }
 
     private static void testSeededCatalogFixture() throws IOException {
