@@ -24,6 +24,7 @@ public class PosTest {
         testReceiptFormatting();
         testCatalogAndReceiptFileRoundTrip();
         testSeededCatalogFixture();
+        testEmptyCheckoutAndInvalidPromoGuards();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -229,5 +230,13 @@ public class PosTest {
         }
         List<Product> catalog = ReceiptWriter.loadCatalog(fixture);
         assertTrue(catalog.size() >= 12, "Seeded data/catalog.txt loads at least 12 items");
+    }
+
+    private static void testEmptyCheckoutAndInvalidPromoGuards() {
+        PosCart empty = new PosCart();
+        assertThrows(IllegalStateException.class, () -> empty.checkout(1000L), "Empty cart checkout rejected");
+        assertThrows(IllegalStateException.class, () -> empty.calculateChangeCents(1000L), "Empty cart change math rejected");
+        assertThrows(IllegalArgumentException.class, () -> empty.applyDiscountCode("BADCODE"), "Invalid promo code rejected");
+        assertThrows(IllegalArgumentException.class, () -> empty.setDiscountRule(null), "Null DiscountRule rejected");
     }
 }
