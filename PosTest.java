@@ -25,6 +25,7 @@ public class PosTest {
         testCatalogAndReceiptFileRoundTrip();
         testSeededCatalogFixture();
         testEmptyCheckoutAndInvalidPromoGuards();
+        testCustomTaxRateAndValidation();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -238,5 +239,16 @@ public class PosTest {
         assertThrows(IllegalStateException.class, () -> empty.calculateChangeCents(1000L), "Empty cart change math rejected");
         assertThrows(IllegalArgumentException.class, () -> empty.applyDiscountCode("BADCODE"), "Invalid promo code rejected");
         assertThrows(IllegalArgumentException.class, () -> empty.setDiscountRule(null), "Null DiscountRule rejected");
+    }
+
+    private static void testCustomTaxRateAndValidation() {
+        PosCart cart = new PosCart();
+        Product item = new Product("SKU-103", "Sourdough", "Bakery", 1000L, 5);
+        cart.addItem(item, 1);
+        cart.setTaxRatePercent(10);
+        assertEquals(100L, cart.getTaxCents(), "Updated 10% tax applied");
+        assertEquals(1100L, cart.getGrandTotalCents(), "Grand total reflects updated tax");
+        assertThrows(IllegalArgumentException.class, () -> cart.setTaxRatePercent(-1), "Negative tax rate rejected");
+        assertThrows(IllegalArgumentException.class, () -> cart.setTaxRatePercent(35), "Excessive tax rate rejected");
     }
 }
