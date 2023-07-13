@@ -26,6 +26,7 @@ public class PosTest {
         testSeededCatalogFixture();
         testEmptyCheckoutAndInvalidPromoGuards();
         testCustomTaxRateAndValidation();
+        testCatalogLineParsingErrors();
         System.out.println("PosTest: " + assertionsPassed + " assertions passed.");
     }
 
@@ -250,5 +251,11 @@ public class PosTest {
         assertEquals(1100L, cart.getGrandTotalCents(), "Grand total reflects updated tax");
         assertThrows(IllegalArgumentException.class, () -> cart.setTaxRatePercent(-1), "Negative tax rate rejected");
         assertThrows(IllegalArgumentException.class, () -> cart.setTaxRatePercent(35), "Excessive tax rate rejected");
+    }
+
+    private static void testCatalogLineParsingErrors() {
+        assertThrows(IllegalArgumentException.class, () -> Product.fromCatalogLine("SKU-1|OnlyTwo"), "Malformed field count rejected");
+        assertThrows(IllegalArgumentException.class, () -> Product.fromCatalogLine("SKU-1|Coffee|Bev|abc|5"), "Non-numeric price rejected");
+        assertThrows(IllegalArgumentException.class, () -> Product.fromCatalogLine("SKU-1|Coffee|Bev|450|-2"), "Negative stock line rejected");
     }
 }
