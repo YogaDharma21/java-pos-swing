@@ -14,3 +14,11 @@ Object-oriented Java Swing desktop Point-of-Sale cashier with decoupled cart, di
 ## Desktop UI and Headless Flags
 - `PosFrame`: Swing cashier window with catalog search, cart `JTable`, inline quantity edits, promo selector, and receipt preview.
 - `App --verify-catalog`: Verifies `data/catalog.txt` headlessly without spawning Swing windows.
+
+## Compile and Run Headless Tests
+```bash
+mkdir -p out
+javac -Xlint:all -d out *.java
+java -cp out PosTest
+java -cp out App --verify-catalog
+```
